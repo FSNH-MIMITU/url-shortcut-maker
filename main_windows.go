@@ -82,6 +82,9 @@ func main() {
 		colorErr:   rgb(0xDC, 0x26, 0x26),
 	}
 	ui.lang = detectSystemLanguage()
+	if cfg := core.LoadConfig(); cfg.Language != "" && languageIndex(cfg.Language) >= 0 {
+		ui.lang = cfg.Language
+	}
 	ui.hInst = syscallN(procGetModuleHandleW, 0)
 	ui.init()
 	ui.run()
@@ -365,6 +368,9 @@ func (a *app) applyLanguage(code string) {
 		a.setStatus(s.StatusInit, statusNeutral)
 	}
 	syscallN(procInvalidateRect, a.hwnd, 0, 1)
+
+	// 记住用户的选择；写入失败不影响界面使用。
+	_ = core.SaveConfig(core.Config{Language: code})
 }
 
 // applyFont 按界面语言更换字体（确保 CJK / 韩文 / 西里尔字形可正常显示）。

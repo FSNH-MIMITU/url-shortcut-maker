@@ -66,16 +66,25 @@ func DesktopDir() (string, error) {
 	return dir, nil
 }
 
-// IconsDir 返回存放生成后 ico 文件的目录，并确保其存在。
-func IconsDir() (string, error) {
+// appDataDir 返回存放程序数据的目录 %LOCALAPPDATA%\QuickLinkMaker。
+func appDataDir() (string, error) {
 	base, err := knownFolder(&folderIDLocalAppData)
 	if err != nil || base == "" {
 		base, err = os.UserCacheDir()
 		if err != nil {
-			return "", fmt.Errorf("无法定位应用数据目录")
+			return "", err
 		}
 	}
-	dir := filepath.Join(base, "QuickLinkMaker", "icons")
+	return filepath.Join(base, "QuickLinkMaker"), nil
+}
+
+// IconsDir 返回存放生成后 ico 文件的目录，并确保其存在。
+func IconsDir() (string, error) {
+	base, err := appDataDir()
+	if err != nil {
+		return "", err
+	}
+	dir := filepath.Join(base, "icons")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
